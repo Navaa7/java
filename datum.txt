@@ -1,0 +1,107 @@
+https://chatgpt.com/share/6b21eb30-75f4-83ee-85b2-0c3f0c735657?ogimg=plain 
+
+
+
+
+
+
+package org.example;
+
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
+import jakarta.servlet.annotation.*;
+import java.io.*;
+
+@WebServlet("/upload")
+@MultipartConfig
+public class UploadServlet extends HttpServlet {
+
+    protected void doPost(HttpServletRequest request,
+                          HttpServletResponse response)
+            throws ServletException, IOException {
+
+        Part filePart = request.getPart("file");
+
+        String fileName = filePart.getSubmittedFileName();
+        String path = getServletContext().getRealPath("/") + "uploads";
+
+        File folder = new File(path);
+        if (!folder.exists()) {
+            folder.mkdir();
+        }
+        filePart.write(path + File.separator + fileName);
+
+        response.setContentType("text/html");
+        response.getWriter().println("File Uploaded Successfully!");
+    }
+}
+
+
+
+
+
+package org.example;
+
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
+import jakarta.servlet.annotation.*;
+import java.io.*;
+
+@WebServlet("/download")
+public class DownloadServlet extends HttpServlet {
+
+    protected void doGet(HttpServletRequest request,
+                         HttpServletResponse response)
+            throws ServletException, IOException {
+
+        String name = request.getParameter("filename");
+
+        String path = getServletContext().getRealPath("/") +
+                "uploads/" + name;
+
+        FileInputStream in = new FileInputStream(path);
+
+        response.setContentType("application/octet-streaxm");
+        response.setHeader("Content-Disposition",
+                "attachment; filename=" + name);
+
+        OutputStream out = response.getOutputStream();
+
+        byte[] b = new byte[1024];
+        int i;
+
+        while ((i = in.read(b)) != -1) {
+            out.write(b, 0, i);
+        }
+
+        in.close();
+        out.close();
+    }
+}
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>File Upload</title>
+</head>
+<body>
+<h2>Upload File</h2>
+<form action="upload" method="post" enctype="multipart/form-data">
+
+    Select File:
+    <input type="file" name="file"><br><br>
+
+    <input type="submit" value="Upload">
+</form>
+<h2>Download File</h2>
+
+<form action="download" method="get">
+    File Name:
+    <input type="text" name="filename">
+
+    <input type="submit" value="Download">
+</form>
+
+</body>
+</html>
