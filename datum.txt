@@ -105,3 +105,146 @@ public class DownloadServlet extends HttpServlet {
 
 </body>
 </html>
+
+
+
+
+
+
+
+
+hibernate
+
+
+application properties:
+
+spring.datasource.url=jdbc:h2:mem:studentdb
+spring.datasource.username=root
+spring.datasource.password=11012006
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.h2.console.enabled=true
+
+
+StudendRepository:
+
+package com.lab.studentcrud;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface StudentRepository
+        extends JpaRepository<Student, Integer> {
+}
+
+
+
+studentcrudApplication:
+
+
+package com.lab.studentcrud;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.*;
+import org.springframework.boot.autoconfigure.*;
+
+@SpringBootApplication
+public class StudentcrudApplication
+		implements CommandLineRunner {
+
+	@Autowired
+	StudentRepository repo;
+
+	public static void main(String[] args) {
+
+		SpringApplication.run(
+				StudentcrudApplication.class, args);
+	}
+
+	public void run(String... args) {
+
+		// CREATE
+		System.out.println("CREATE");
+
+		repo.save(new Student("John", "john@gmail.com"));
+		repo.save(new Student("David", "david@gmail.com"));
+
+		// READ
+		System.out.println("READ");
+
+		repo.findAll().forEach(System.out::println);
+
+		// UPDATE
+		System.out.println("UPDATE");
+
+		Student s = repo.findById(1).orElse(null);
+
+		if (s != null) {
+			s.setName("John Smith");
+			s.setEmail("smith@gmail.com");
+
+			repo.save(s);
+		}
+
+		// DELETE
+		System.out.println("DELETE");
+
+		repo.deleteById(2);
+
+		// DISPLAY FINAL RECORDS
+		System.out.println("FINAL RECORDS");
+
+		repo.findAll().forEach(System.out::println);
+	}
+}
+
+
+
+Student.java:
+
+
+package com.lab.studentcrud;
+
+import jakarta.persistence.*;
+
+@Entity
+public class Student {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    private String name;
+    private String email;
+
+    public Student() {
+    }
+
+    public Student(String name, String email) {
+        this.name = name;
+        this.email = email;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String toString() {
+        return id + " " + name + " " + email;
+    }
+}
